@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Admisión UTMACH - Razonamiento</title>
+    <!-- Tailwind CSS para diseño rápido, estético y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        utmach: {
+                            gold: '#D4AF37',
+                            blue: '#0F2C59',
+                            darkBlue: '#071A30',
+                            lightBlue: '#F0F4F8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar para panel de preguntas */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Estilos de impresión optimizados */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            header, footer, #btn-flag, #btn-prev, #btn-next, #grid-navigation, .no-print {
+                display: none !important;
+            }
+            .lg\:col-span-3, .lg\:col-span-4, .max-w-5xl {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            details {
+                display: block !important;
+            }
+            details > summary {
+                display: none !important;
+            }
+            details[open] {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-utmach-blue/10">
+
+    <!-- Header -->
+    <header class="bg-utmach-blue text-white shadow-md border-b-4 border-utmach-gold no-print">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-2 rounded-lg shadow-inner">
+                    <!-- Escudo conceptual simplificado UTMACH en SVG -->
+                    <svg class="w-10 h-10 text-utmach-blue" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="50,10 90,30 90,70 50,90 10,70 10,30" stroke="currentColor" stroke-width="8" fill="white"/>
+                        <path d="M50 20 V80 M30 40 H70 M30 60 H70" stroke="currentColor" stroke-width="6"/>
+                        <circle cx="50" cy="50" r="12" fill="#D4AF37"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-2xl tracking-wide uppercase">ADMISIONES UTMACH</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-medium">Simulador Oficial de Razonamiento Académico</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="global-badge" class="hidden sm:inline-block bg-utmach-gold text-utmach-darkBlue font-bold text-xs px-3 py-1.5 rounded-full shadow-md">
+                    EXAMEN 2026
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 flex flex-col justify-center">
+
+        <!-- VISTA 1: PORTADA DE INICIO -->
+        <div id="view-cover" class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-w-3xl mx-auto w-full my-6 transition-all duration-300">
+            <!-- Banner decorativo superior -->
+            <div class="bg-gradient-to-r from-utmach-blue to-utmach-darkBlue p-8 text-center text-white relative">
+                <div class="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+                <h2 class="text-3xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-white to-amber-200">
+                    ¡Prepárate para el Éxito!
+                </h2>
+                <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base">
+                    Simula las condiciones reales del Examen de Acceso a la Educación Superior en Machala. Pon a prueba tus destrezas lógicas, numéricas y abstractas bajo presión.
+                </p>
+            </div>
+
+            <!-- Formulario y especificaciones del simulador -->
+            <div class="p-6 sm:p-10 space-y-8">
+                <!-- Parámetros del simulador -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-center flex flex-col items-center justify-center">
+                        <span class="text-3xl mb-1">⏱️</span>
+                        <span class="font-bold text-slate-700 text-sm block">Tiempo Límite</span>
+                        <span class="text-xs text-slate-500 font-semibold mt-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">40 Minutos</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-center flex flex-col items-center justify-center">
+                        <span class="text-3xl mb-1">📝</span>
+                        <span class="font-bold text-slate-700 text-sm block">Estructura</span>
+                        <span class="text-xs text-slate-500 font-semibold mt-1 bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">40 Preguntas</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-center flex flex-col items-center justify-center">
+                        <span class="text-3xl mb-1">⚖️</span>
+                        <span class="font-bold text-slate-700 text-sm block">Puntaje Máximo</span>
+                        <span class="text-xs text-slate-500 font-semibold mt-1 bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">1000 Puntos</span>
+                    </div>
+                </div>
+
+                <!-- Detalles de materias de razonamiento -->
+                <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                    <h3 class="font-bold text-blue-900 mb-1 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Áreas Evaluadas (Razonamiento Puro)
+                    </h3>
+                    <ul class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm text-blue-800 mt-2 list-disc pl-4 font-medium">
+                        <li>Razonamiento Numérico</li>
+                        <li>Razonamiento Lógico y Verbal</li>
+                        <li>Razonamiento Abstracto</li>
+                    </ul>
+                </div>
+
+                <!-- Registro del Aspirante -->
+                <div class="space-y-4">
+                    <label class="block text-sm font-bold text-slate-700" for="username">
+                        Nombre Completo del Aspirante:
+                    </label>
+                    <div class="relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            🎓
+                        </div>
+                        <input type="text" id="username" class="block w-full pl-10 pr-3 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-utmach-blue focus:border-utmach-blue text-slate-800 placeholder-slate-400 font-medium" placeholder="Ej: Juan Pérez">
+                    </div>
+                </div>
+
+                <!-- Modo de Examen -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <span class="block text-sm font-bold text-slate-700 mb-2">Modo del Simulador:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 p-3 bg-white border rounded-lg cursor-pointer hover:border-blue-300 transition-colors">
+                            <input type="radio" name="sim-mode" value="exam" checked class="mt-1 h-4 w-4 text-utmach-blue border-slate-300 focus:ring-utmach-blue">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-800">Modo Examen Real</span>
+                                <span class="block text-xs text-slate-500">Temporizador de 40 minutos activo. Respuestas al finalizar todo el examen.</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-white border rounded-lg cursor-pointer hover:border-blue-300 transition-colors">
+                            <input type="radio" name="sim-mode" value="study" class="mt-1 h-4 w-4 text-utmach-blue border-slate-300 focus:ring-utmach-blue">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-800">Modo Práctica Libre</span>
+                                <span class="block text-xs text-slate-500">Sin límite de tiempo de juego. Ver explicaciones inmediatamente tras responder.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Botón de Inicio -->
+                <button onclick="startSimulator()" class="w-full bg-gradient-to-r from-utmach-blue to-utmach-darkBlue hover:from-slate-800 hover:to-slate-900 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all text-center text-lg flex items-center justify-center gap-2">
+                    Comenzar Examen de Prueba
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- VISTA 2: PANEL DE EXAMEN -->
+        <div id="view-exam" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6 my-4 transition-all duration-300">
+            <!-- Columna Izquierda: Información, Pregunta actual y Respuestas (Ancho 3/4 en pantallas grandes) -->
+            <div class="lg:col-span-3 bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col justify-between min-h-[500px]">
+                
+                <!-- Barra superior de estado -->
+                <div class="bg-slate-100 border-b border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs uppercase font-extrabold tracking-wider bg-utmach-blue text-white px-2.5 py-1 rounded-md" id="badge-category">Numérico</span>
+                        <span class="text-slate-500 text-sm font-semibold" id="question-index-lbl">Pregunta 1 de 40</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-1.5 bg-red-50 text-red-600 px-3 py-1.5 rounded-lg border border-red-200 font-mono font-bold text-lg animate-pulse" id="timer-box">
+                            <span>⏱️</span>
+                            <span id="timer-display">40:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso del examen -->
+                <div class="w-full bg-slate-200 h-1.5">
+                    <div id="progress-bar" class="bg-utmach-gold h-1.5 transition-all duration-300" style="width: 2.5%;"></div>
+                </div>
+
+                <!-- Área de Pregunta -->
+                <div class="p-6 sm:p-8 flex-grow space-y-6">
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-5 shadow-sm">
+                        <!-- Enunciado de la pregunta -->
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-4" id="question-text">
+                            ¿Cuál es el valor resultante del problema planteado?
+                        </h3>
+                        
+                        <!-- Visualizador Gráfico / SVG para preguntas Abstractas -->
+                        <div id="visual-context" class="hidden flex justify-center py-4 bg-white rounded-lg border border-slate-200 max-w-md mx-auto my-3">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Mensaje para Modo Práctica (Feedback instantáneo) -->
+                    <div id="instant-feedback" class="hidden p-4 rounded-xl font-medium border transition-all"></div>
+
+                    <!-- Opciones de Respuesta -->
+                    <div class="space-y-3" id="options-container">
+                        <!-- Opciones generadas por JS -->
+                    </div>
+                </div>
+
+                <!-- Barra inferior de control de navegación -->
+                <div class="bg-slate-100 border-t border-slate-200 px-6 py-4 flex justify-between items-center gap-3">
+                    <button onclick="prevQuestion()" id="btn-prev" class="px-5 py-2.5 bg-white border border-slate-300 rounded-lg text-slate-700 font-bold hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 text-sm">
+                        ⬅️ Anterior
+                    </button>
+                    
+                    <button onclick="toggleFlag()" id="btn-flag" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg font-semibold transition-colors flex items-center gap-1.5 text-sm">
+                        <span id="flag-icon">⭐</span> <span id="flag-text">Marcar Pregunta</span>
+                    </button>
+
+                    <button onclick="nextQuestion()" id="btn-next" class="px-6 py-2.5 bg-utmach-blue hover:bg-utmach-darkBlue text-white rounded-lg font-bold transition-all flex items-center gap-1.5 text-sm shadow-md">
+                        Siguiente ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Cuadrícula de Preguntas de navegación rápida (Ancho 1/4) -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <h4 class="font-extrabold text-slate-700 text-sm tracking-wide uppercase mb-3 flex items-center gap-1.5">
+                        🧭 Panel de Control
+                    </h4>
+                    <p class="text-xs text-slate-500 mb-4 font-medium leading-relaxed">
+                        Usa la cuadrícula para navegar libremente por las 40 preguntas del simulador.
+                    </p>
+
+                    <!-- Cuadrícula 40 Preguntas -->
+                    <div class="grid grid-cols-5 gap-2" id="grid-navigation">
+                        <!-- Generado dinámicamente por JS (1 a 40) -->
+                    </div>
+                </div>
+
+                <!-- Resumen de estado de preguntas -->
+                <div class="pt-4 border-t border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 bg-emerald-500 rounded-sm"></span> Respondidas</span>
+                        <span id="stat-answered" class="text-slate-800">0/40</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 bg-amber-400 rounded-sm"></span> Pendientes (Marca)</span>
+                        <span id="stat-flagged" class="text-slate-800">0/40</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 bg-slate-100 border border-slate-300 rounded-sm"></span> Sin Contestar</span>
+                        <span id="stat-unanswered" class="text-slate-800">40/40</span>
+                    </div>
+                </div>
+
+                <!-- Botón Finalizar Examen -->
+                <button onclick="confirmSubmit()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+                    📥 Entregar Simulador
+                </button>
+            </div>
+        </div>
+
+        <!-- VISTA 3: RESULTADOS -->
+        <div id="view-results" class="hidden max-w-5xl mx-auto w-full my-6 space-y-6 transition-all duration-300">
+            <!-- Tarjeta Principal de Puntaje -->
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 to-utmach-blue text-white p-8 text-center relative">
+                    <div class="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+                    <h2 class="text-2xl font-extrabold tracking-wide text-amber-300 mb-1">REPORTE OFICIAL DE CALIFICACIÓN</h2>
+                    <p class="text-sm text-slate-300" id="results-student-info">Aspirante: </p>
+                </div>
+
+                <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    <!-- Score principal -->
+                    <div class="flex flex-col items-center justify-center text-center p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <span class="text-xs uppercase font-extrabold text-slate-400 tracking-wider">Tu Puntaje</span>
+                        <div class="text-5xl sm:text-6xl font-black text-utmach-blue my-2" id="results-score">850</div>
+                        <span class="text-sm text-slate-500 font-bold">sobre 1000 Puntos</span>
+                        <div class="mt-4 px-4 py-1.5 text-xs font-extrabold rounded-full" id="results-verdict-badge">Puntaje Muy Bueno</div>
+                    </div>
+
+                    <!-- Estadísticas Rápidas -->
+                    <div class="md:col-span-2 space-y-4">
+                        <h3 class="font-bold text-slate-700 text-base border-b pb-2">Estadísticas por Criterio</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100 flex items-center gap-3">
+                                <span class="text-2xl">✅</span>
+                                <div>
+                                    <span class="text-xs text-slate-500 block font-medium">Aciertos</span>
+                                    <span class="text-lg font-bold text-emerald-700" id="results-correct">34 / 40</span>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-rose-50 rounded-lg border border-rose-100 flex items-center gap-3">
+                                <span class="text-2xl">❌</span>
+                                <div>
+                                    <span class="text-xs text-slate-500 block font-medium">Errores</span>
+                                    <span class="text-lg font-bold text-rose-700" id="results-incorrect">6 / 40</span>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg border border-blue-100 flex items-center gap-3">
+                                <span class="text-2xl">⏱️</span>
+                                <div>
+                                    <span class="text-xs text-slate-500 block font-medium">Tiempo Utilizado</span>
+                                    <span class="text-lg font-bold text-blue-700" id="results-time">25:12</span>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-amber-50 rounded-lg border border-amber-100 flex items-center gap-3">
+                                <span class="text-2xl">🎯</span>
+                                <div>
+                                    <span class="text-xs text-slate-500 block font-medium">Precisión</span>
+                                    <span class="text-lg font-bold text-amber-700" id="results-accuracy">85%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Análisis por Categoría -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    📊 Análisis por Categoría Evaluada
+                </h3>
+                <div class="space-y-4" id="category-bars-container">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- Desglose de Preguntas con Retroalimentación -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
+                    🔍 Revisión de Preguntas y Justificación Pedagógica
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
+                    Revisa en qué fallaste y consulta la explicación para mejorar tu rapidez mental el día del examen real de la UTMACH.
+                </p>
+                
+                <div class="space-y-6" id="feedback-questions-list">
+                    <!-- Lista completa de preguntas con respuestas correctas, del alumno y justificación pedagógica en forma de acordeón -->
+                </div>
+            </div>
+
+            <!-- Botones de Acción final -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center no-print">
+                <button onclick="restartSimulator()" class="px-6 py-3.5 bg-utmach-blue hover:bg-utmach-darkBlue text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5">
+                    🔄 Intentar de Nuevo (Reiniciar)
+                </button>
+                <button onclick="printReport()" class="px-6 py-3.5 bg-slate-800 hover:bg-slate-950 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5">
+                    🖨️ Imprimir / Guardar Reporte PDF
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Alertas personalizadas flotantes sin usar el alert() nativo -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-container">
+            <div class="bg-slate-100 p-4 border-b border-slate-200 font-extrabold text-slate-800 flex items-center gap-2" id="modal-title">
+                ⚠️ Confirmar
+            </div>
+            <div class="p-6 text-slate-600 font-medium" id="modal-body">
+                ¿Estás seguro de que deseas realizar esta acción?
+            </div>
+            <div class="bg-slate-50 p-4 border-t border-slate-200 flex justify-end gap-3" id="modal-footer">
+                <!-- Se poblará por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de Página -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12 text-xs text-center no-print">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-semibold text-slate-300">UTMACH - El Oro - Ecuador</p>
+            <p>Plataforma para el Fortalecimiento del Pensamiento Lógico, Numérico y Abstracto de la Provincia.</p>
+            <p class="text-[10px] text-slate-500">© 2026. Todos los derechos reservados. Desarrollado con fines educativos.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* Base de datos completa de 40 preguntas de Razonamiento */
+        const questionsData = [
+            // RAZONAMIENTO NUMÉRICO (1 - 15)
+            {
+                id: 1,
+                category: "Razonamiento Numérico",
+                text: "En la siguiente sucesión de números, determine qué número continúa la secuencia lógica: 3, 7, 15, 31, ...",
+                options: ["45", "63", "59", "64"],
+                correctIndex: 1,
+                explanation: "La secuencia lógica sigue el patrón: duplicar el número actual y sumarle 1 (n * 2 + 1). Por lo tanto: (3 * 2) + 1 = 7; (7 * 2) + 1 = 15; (15 * 2) + 1 = 31; (31 * 2) + 1 = 63. De forma alternativa, se puede observar que la diferencia entre términos sucesivos es una potencia de 2: +4, +8, +16, y el siguiente término debe ser +32 (31 + 32 = 63)."
+            },
+            {
+                id: 2,
+                category: "Razonamiento Numérico",
+                text: "Un grifo A llena un estanque en 4 horas y otro grifo B lo hace en 6 horas. Si se abren ambos grifos simultáneamente estando el estanque vacío, ¿en cuánto tiempo exacto lograrán llenarlo juntos?",
+                options: ["2 horas y 12 minutos", "2 horas y 24 minutos", "2 horas y 40 minutos", "5 horas"],
+                correctIndex: 1,
+                explanation: "En una hora, el grifo A llena 1/4 del estanque, y el grifo B llena 1/6. Juntos en una hora llenarán: 1/4 + 1/6 = 5/12 del estanque. Por regla de tres o inversión de fracciones, el tiempo total será de 12/5 de hora = 2.4 horas. Al convertir 0.4 horas a minutos: 0.4 * 60 = 24 minutos. Tiempo final: 2 horas y 24 minutos."
+            },
+            {
+                id: 3,
+                category: "Razonamiento Numérico",
+                text: "El 15% del 20% de un número de tres dígitos es igual a 6. Determine cuál es ese número.",
+                options: ["120", "200", "150", "300"],
+                correctIndex: 1,
+                explanation: "Representando el número como 'x'. El enunciado plantea la ecuación matemática: 0.15 * 0.20 * x = 6. Multiplicando los porcentajes: 0.03 * x = 6. Despejando la variable: x = 6 / 0.03 = 200."
+            },
+            {
+                id: 4,
+                category: "Razonamiento Numérico",
+                text: "Si el lado de una superficie cuadrada aumenta en un 50%, ¿en qué porcentaje aumentará proporcionalmente su área total?",
+                options: ["50%", "100%", "125%", "225%"],
+                correctIndex: 2,
+                explanation: "El área de un cuadrado original con lado 'L' es L². Si el lado aumenta un 50%, el nuevo lado es 1.5L. El área resultante será (1.5L)² = 2.25L². Al comparar el área final (2.25) con el área inicial (1.00), se evidencia un aumento neto de 1.25, equivalente al 125%."
+            },
+            {
+                id: 5,
+                category: "Razonamiento Numérico",
+                text: "Carlos tiene el doble de la edad de Ana. Hace 5 años, la suma de las edades de ambos era igual a 20 años. ¿Qué edad tiene Carlos en la actualidad?",
+                options: ["10 años", "15 años", "20 años", "30 años"],
+                correctIndex: 2,
+                explanation: "Sea la edad de Ana 'x', la de Carlos es '2x'. Hace 5 años, la edad de Ana era 'x - 5' y la de Carlos '2x - 5'. Sumándolas: (x - 5) + (2x - 5) = 20 -> 3x - 10 = 20 -> 3x = 30 -> x = 10. Por lo tanto, la edad actual de Ana es 10 años, y la de Carlos (2x) es 20 años."
+            },
+            {
+                id: 6,
+                category: "Razonamiento Numérico",
+                text: "Si 3 obreros calificados construyen una barda perimetral en 12 días trabajando a ritmo constante, ¿cuántos días tardarán 9 obreros del mismo rendimiento en construir una barda idéntica?",
+                options: ["36 días", "9 días", "6 días", "4 días"],
+                correctIndex: 3,
+                explanation: "Se trata de una regla de tres simple inversa. A mayor número de obreros, menor tiempo de ejecución. Ecuación: (3 obreros * 12 días) / 9 obreros = 4 días."
+            },
+            {
+                id: 7,
+                category: "Razonamiento Numérico",
+                text: "Determine qué número completa la sucesión establecida por: 2, 6, 12, 20, 30, ...",
+                options: ["40", "42", "45", "50"],
+                correctIndex: 1,
+                explanation: "La diferencia secuencial entre términos sucesivos es una sucesión aritmética de números pares: +4 (6-2), +6 (12-6), +8 (20-12), +10 (30-20). Por lo tanto, la siguiente diferencia debe ser +12. Sumamos: 30 + 12 = 42."
+            },
+            {
+                id: 8,
+                category: "Razonamiento Numérico",
+                text: "Un estudiante debe leer una obra literaria de 120 páginas para su ingreso a la UTMACH. El lunes lee 1/3 del libro, y el martes lee 1/4 de lo que le restaba. ¿Cuántas páginas le faltan aún por leer?",
+                options: ["60 páginas", "80 páginas", "40 páginas", "50 páginas"],
+                correctIndex: 0,
+                explanation: "El lunes lee 1/3 de 120 = 40 páginas. Quedan 80 páginas por leer. El martes lee 1/4 del resto, es decir, 1/4 de 80 = 20 páginas. En total ha leído 40 + 20 = 60 páginas. Le restan por leer: 120 - 60 = 60 páginas."
+            },
+            {
+                id: 9,
+                category: "Razonamiento Numérico",
+                text: "En un aula del simulador de nivelación, por cada 3 hombres hay 5 mujeres. Si el grupo total cuenta con 40 estudiantes, ¿cuántos hombres están presentes en el aula?",
+                options: ["15 hombres", "25 hombres", "12 hombres", "20 hombres"],
+                correctIndex: 0,
+                explanation: "La relación es de 3k hombres y 5k mujeres. El total es 3k + 5k = 8k = 40. Al despejar: k = 5. El número de hombres es 3k = 3 * 5 = 15 hombres."
+            },
+            {
+                id: 10,
+                category: "Razonamiento Numérico",
+                text: "Un artículo tecnológico cuesta $40 dólares originalmente. En el almacén tiene un descuento promocional del 20%. Posteriormente, se le aplica un impuesto de facturación del 10% sobre el precio de rebaja. ¿Cuál es el precio final de venta?",
+                options: ["$35.20 dólares", "$36.00 dólares", "$34.00 dólares", "$38.00 dólares"],
+                correctIndex: 0,
+                explanation: "Primero aplicamos la rebaja: $40 * (1 - 0.20) = $32. Sobre este valor rebajado aplicamos el impuesto del 10%: $32 * 1.10 = $35.20 dólares."
+            },
+            {
+                id: 11,
+                category: "Razonamiento Numérico",
+                text: "¿Cuál es el número cuya tercera parte sumada con su mitad da como resultado exacto 15?",
+                options: ["12", "18", "24", "30"],
+                correctIndex: 1,
+                explanation: "Establecemos la ecuación: x/3 + x/2 = 15. Sacamos el mínimo común múltiplo (6): (2x + 3x) / 6 = 15 -> 5x / 6 = 15 -> 5x = 90 -> x = 18."
+            },
+            {
+                id: 12,
+                category: "Razonamiento Numérico",
+                text: "Si 5 manzanas equivalen al costo de 3 naranjas, y 6 naranjas valen lo mismo que 8 plátanos, ¿a cuántas manzanas equivale un lote de 16 plátanos?",
+                options: ["10 manzanas", "15 manzanas", "20 manzanas", "24 manzanas"],
+                correctIndex: 2,
+                explanation: "Usamos el método de equivalencias cruzadas: 16 plátanos equivalen a 12 naranjas (ya que 8 plátanos equivalen a 6 naranjas). Sabiendo que 3 naranjas equivalen a 5 manzanas, multiplicamos por 4: 12 naranjas equivalen a 20 manzanas."
+            },
+            {
+                id: 13,
+                category: "Razonamiento Numérico",
+                text: "Una persona gasta la mitad de su dinero en alimentación y luego la tercera parte de lo que le quedaba en pasajes de transporte. Si aún conserva un remanente de $8 dólares, ¿qué cantidad de dinero tenía al principio?",
+                options: ["$24 dólares", "$18 dólares", "$32 dólares", "$16 dólares"],
+                correctIndex: 0,
+                explanation: "Si gasta la mitad, le queda x/2. Luego gasta 1/3 de x/2, restándole 2/3 de x/2, lo cual simplifica a x/3. Sabiendo que la porción sobrante es x/3 = 8 dólares, entonces el dinero inicial es x = 24 dólares."
+            },
+            {
+                id: 14,
+                category: "Razonamiento Numérico",
+                text: "Encuentre el elemento que continúa la secuencia numérica compuesta: 1, 3, 2, 6, 4, 9, 8, ...",
+                options: ["10", "12", "16", "11"],
+                correctIndex: 1,
+                explanation: "Es una sucesión alternada de dos subseries. La primera subserie en posiciones impares se multiplica por 2: 1, 2, 4, 8. La segunda subserie en posiciones pares suma 3 consecutivamente: 3, 6, 9, ... Por tanto, el número que sigue (posición par) es 9 + 3 = 12."
+            },
+            {
+                id: 15,
+                category: "Razonamiento Numérico",
+                text: "Una piscina vacía se llena en 8 horas utilizando 3 grifos de igual caudal. ¿Cuántos grifos del mismo tipo serán necesarios para realizar el llenado de la piscina en tan solo 6 horas?",
+                options: ["4 grifos", "5 grifos", "6 grifos", "2 grifos"],
+                correctIndex: 0,
+                explanation: "Regla de tres inversa: para llenar más rápido se requieren más grifos. Grifos1 * Tiempo1 = Grifos2 * Tiempo2 -> 3 * 8 = G2 * 6 -> 24 = 6 * G2 -> G2 = 4 grifos."
+            },
+
+            // RAZONAMIENTO LÓGICO Y VERBAL (16 - 30)
+            {
+                id: 16,
+                category: "Lógico y Verbal",
+                text: "Analice las siguientes premisas:\nPremisa 1: Todos los poetas son soñadores.\nPremisa 2: Ningún científico es soñador.\nDetermine la inferencia deductiva lógicamente válida:",
+                options: [
+                    "Algunos científicos son poetas.",
+                    "Ningún científico es poeta.",
+                    "Todos los soñadores son poetas.",
+                    "Ningún soñador es científico."
+                ],
+                correctIndex: 1,
+                explanation: "Por diagramas de Venn o silogismos lógicos simples, si todos los elementos del conjunto 'Poetas' pertenecen al de 'Soñadores', y el conjunto 'Científicos' no tiene intersección alguna con 'Soñadores', es imposible que exista algún 'Científico' que sea 'Poeta'. La conclusión obligatoria es 'Ningún científico es poeta'."
+            },
+            {
+                id: 17,
+                category: "Lógico y Verbal",
+                text: "Establezca la analogía correcta que guarde la misma relación de coherencia conceptual que la siguiente pareja: FILÓSOFO : SABIDURÍA ::",
+                options: [
+                    "Médico : Salud",
+                    "Pintor : Pincel",
+                    "Profesor : Aula",
+                    "Científico : Laboratorio"
+                ],
+                correctIndex: 0,
+                explanation: "La relación es de 'Sujeto a Objeto o fin perseguido'. El filósofo busca, genera y propaga la sabiduría, así como el médico busca, genera y salvaguarda la salud. Las otras opciones son de sujeto a herramienta (Pintor:Pincel) o sujeto a lugar (Profesor:Aula)."
+            },
+            {
+                id: 18,
+                category: "Lógico y Verbal",
+                text: "Identifique el término excluido que no pertenece al mismo campo semántico que las demás opciones:",
+                options: ["Computadora", "Tablet", "Libro", "Celular"],
+                correctIndex: 2,
+                explanation: "Computadora, Tablet y Celular forman parte del campo semántico de los dispositivos electrónicos digitales modernos. Por otro lado, un libro es un medio de almacenamiento físico impreso tradicional no electrónico."
+            },
+            {
+                id: 19,
+                category: "Lógico y Verbal",
+                text: "Dadas las siguientes afirmaciones verdaderas:\n- Algunos estudiantes de Machala juegan al fútbol.\n- Todas las personas que juegan al fútbol hacen ejercicio constante.\n¿Qué conclusión se puede deducir de forma obligatoria?",
+                options: [
+                    "Todos los estudiantes de Machala hacen ejercicio constante.",
+                    "Algunos estudiantes de Machala hacen ejercicio constante.",
+                    "Solo los futbolistas hacen ejercicio constante.",
+                    "Ningún estudiante de Machala hace ejercicio constante."
+                ],
+                correctIndex: 1,
+                explanation: "Como el grupo de estudiantes de Machala intersecta al grupo de futbolistas, y la totalidad de los futbolistas pertenece al grupo de personas que hacen ejercicio, esa zona de intersección obligatoriamente forma parte del grupo de ejercicio constante. Por lo tanto, se concluye que 'Algunos estudiantes de Machala hacen ejercicio constante'."
+            },
+            {
+                id: 20,
+                category: "Lógico y Verbal",
+                text: "Si hoy es día MARTES, ¿qué día de la semana será el ayer del pasado mañana del mañana de hoy?",
+                options: ["Miércoles", "Jueves", "Viernes", "Martes"],
+                correctIndex: 1,
+                explanation: "Podemos asignarle valores matemáticos a los días relativos tomando 'hoy' como 0: ayer (-1), pasado mañana (+2), mañana (+1). Sumando estos valores aritméticamente: -1 + 2 + 1 = +2 días con respecto a hoy. Si hoy es Martes, sumamos 2 días: Miércoles (+1) y Jueves (+2). El día buscado es Jueves."
+            },
+            {
+                id: 21,
+                category: "Lógico y Verbal",
+                text: "Si se sabe que la persona 'A' es más alta que 'B', y que 'B' tiene exactamente la misma estatura que 'C', pero 'C' es más baja que 'D', y además 'D' es más baja que 'A'. ¿Cuál de las siguientes conclusiones es incuestionablemente correcta?",
+                options: [
+                    "A es más baja que C",
+                    "D es más baja que B",
+                    "A es más alta que D",
+                    "B es más alta que D"
+                ],
+                correctIndex: 2,
+                explanation: "Del enunciado extraemos el orden de estaturas: A > B, B = C, C < D (es decir, D > C) y D < A (es decir, A > D). Analizando las relaciones, el hecho de que 'D es más baja que A' se traduce directamente como A > D, lo cual coincide con la opción seleccionada de forma explícita."
+            },
+            {
+                id: 22,
+                category: "Lógico y Verbal",
+                text: "Seleccione el sinónimo que exprese de forma más precisa el significado de la palabra: EFÍMERO",
+                options: ["Eterno", "Pasajero", "Duradero", "Frecuente"],
+                correctIndex: 1,
+                explanation: "Efímero es un adjetivo que hace referencia a aquello que tiene una duración extremadamente corta, pasajera o de muy poca vigencia. Por ende, su sinónimo directo es Pasajero."
+            },
+            {
+                id: 23,
+                category: "Lógico y Verbal",
+                text: "Determine cuál de las opciones representa el antónimo directo del término: APÁTICO",
+                options: ["Pasivo", "Indiferente", "Entusiasta", "Perezoso"],
+                correctIndex: 2,
+                explanation: "Una persona apática es aquella que muestra desinterés, falta de vigor o indiferencia ante las actividades del entorno. Lo opuesto (antónimo) es una persona Entusiasta, caracterizada por su dinamismo, motivación e implicación."
+            },
+            {
+                id: 24,
+                category: "Lógico y Verbal",
+                text: "En un grupo familiar almuerzan juntos 2 padres y 2 hijos. ¿Cuál es el número mínimo de personas físicas que integran esta reunión familiar?",
+                options: ["4 personas", "3 personas", "2 personas", "5 personas"],
+                correctIndex: 1,
+                explanation: "Para minimizar el número de personas, buscamos duplicidades de roles biológicos. Así, una persona puede ser padre e hijo a la vez. En una línea de tres generaciones formadas por un Abuelo (padre de B), un Padre (hijo de A y padre de C) y un Hijo (hijo de B), tenemos exactamente: dos padres (A y B) y dos hijos (B y C). El número mínimo es 3."
+            },
+            {
+                id: 25,
+                category: "Lógico y Verbal",
+                text: "Si aceptamos de manera estricta que: 'Todos los mamíferos son vertebrados' y 'El delfín de agua dulce es un mamífero'. ¿Qué podemos concluir con certeza lógica?",
+                options: [
+                    "Todos los delfines son terrestres.",
+                    "El delfín de agua dulce es vertebrado.",
+                    "El delfín es el único mamífero del río.",
+                    "Ningún mamífero es un pez."
+                ],
+                correctIndex: 1,
+                explanation: "Silogismo categórico simple de la forma (M es P) y (S es M), por tanto (S es P). Dado que todo mamífero tiene columna vertebral (es vertebrado), y el delfín de agua dulce se clasifica dentro de la categoría mamífero, obligatoriamente dicho espécimen tiene que ser vertebrado."
+            },
+            {
+                id: 26,
+                category: "Lógico y Verbal",
+                text: "Encuentre la analogía complementaria correcta: PLUMA es a ESCRITOR como PINCEL es a...",
+                options: ["Pintura", "Pintor", "Cuadro", "Museo"],
+                correctIndex: 1,
+                explanation: "Relación de 'Herramienta de trabajo a Profesional'. La pluma (instrumento histórico de escritura) es utilizada por el escritor para realizar su oficio; de manera equivalente, el pincel es el instrumento principal utilizado por el Pintor para realizar el suyo."
+            },
+            {
+                id: 27,
+                category: "Lógico y Verbal",
+                text: "Supongamos dos enunciados verdaderos:\n- Todos los círculos son figuras.\n- Algunas figuras son de color rojo.\n¿Es válido afirmar categóricamente que 'algunos círculos son rojos'?",
+                options: [
+                    "Sí, es totalmente correcto.",
+                    "No, es imposible que existan.",
+                    "No se puede asegurar con certeza.",
+                    "Solo si las figuras son polígonos."
+                ],
+                correctIndex: 2,
+                explanation: "No se puede afirmar con certeza. Al decir que 'algunas figuras son rojas', esa propiedad roja podría estar presente exclusivamente en figuras que no son círculos (por ejemplo, cuadrados o triángulos rojos). Al no haber información explícita sobre la intersección de la propiedad 'roja' con 'círculos', la conclusión sigue sin poder asegurarse."
+            },
+            {
+                id: 28,
+                category: "Lógico y Verbal",
+                text: "Si subo una larga escalera de 2 en 2 escalones, doy exactamente 6 pasos más que si subiera la misma escalera de 3 en 3 escalones. ¿De cuántos escalones en total consta la escalera?",
+                options: ["12 escalones", "24 escalones", "36 escalones", "18 escalones"],
+                correctIndex: 2,
+                explanation: "Sea 'x' el número total de escalones. El número de pasos dados de 2 en 2 es x/2, y de 3 en 3 es x/3. Formulamos la ecuación de la diferencia de pasos: x/2 - x/3 = 6. Buscamos denominador común (6): (3x - 2x) / 6 = 6 -> x/6 = 6 -> x = 36 escalones."
+            },
+            {
+                id: 29,
+                category: "Lógico y Verbal",
+                text: "Juan es más alto que Pedro, pero a su vez Juan es más bajo que Luis. Si se sabe además que Luis es más bajo que Carlos, ¿quién de todos los nombrados es el más alto de estatura?",
+                options: ["Carlos", "Luis", "Juan", "Pedro"],
+                correctIndex: 0,
+                explanation: "Ordenamos de forma lineal ascendente la información de estatura proporcionada: Pedro < Juan < Luis < Carlos. Analizando los extremos, es indudable que Carlos es el individuo de mayor estatura en el grupo."
+            },
+            {
+                id: 30,
+                category: "Lógico y Verbal",
+                text: "Complete de forma lógica y coherente la siguiente analogía existencial:\n'El conocimiento es a la mente lo que la ________ es al cuerpo físico'.",
+                options: [
+                    "Ropa",
+                    "Medicina",
+                    "Comida",
+                    "Gimnasia"
+                ],
+                correctIndex: 2,
+                explanation: "Relación de sustento y desarrollo fundamental. Así como la comida (los nutrientes) es indispensable para el mantenimiento del cuerpo y el crecimiento biológico, el conocimiento es el alimento fundamental para nutrir, desarrollar y expandir la mente."
+            },
+
+            // RAZONAMIENTO ABSTRACTO (31 - 40)
+            {
+                id: 31,
+                category: "Razonamiento Abstracto",
+                text: "Observe la secuencia lógica de rotación de la flecha e identifique qué figura sigue a continuación: ↑ (0°), → (90°), ↓ (180°), ...",
+                options: ["← (Flecha a la izquierda)", "↑ (Flecha hacia arriba)", "↙ (Diagonal izquierda)", "↗ (Diagonal derecha)"],
+                correctIndex: 0,
+                isAbstract: true,
+                svgType: "arrow",
+                explanation: "La figura rota en sentido horario un ángulo constante de 90 grados en cada paso. Siguiendo el ciclo: Arriba (0°), Derecha (90°), Abajo (180°), el siguiente paso obligado corresponde a una orientación hacia la izquierda (270°), es decir, '←'."
+            },
+            {
+                id: 32,
+                category: "Razonamiento Abstracto",
+                text: "Determine qué figura debe continuar la serie abstracta basada en la cantidad de lados geométricos crecientes de sus elementos interiores: Triángulo, Cuadrado, Pentágono, ...",
+                options: ["Círculo", "Hexágono (6 lados)", "Octágono (8 lados)", "Trapecio"],
+                correctIndex: 1,
+                isAbstract: true,
+                svgType: "sides",
+                explanation: "La lógica de la serie abstracta se basa en el incremento aritmético simple del número de lados de los polígonos regulares (+1 lado por término): 3 lados (Triángulo), 4 lados (Cuadrado), 5 lados (Pentágono). Por ende, el cuarto término de la secuencia debe ser un polígono de 6 lados (Hexágono)."
+            },
+            {
+                id: 33,
+                category: "Razonamiento Abstracto",
+                text: "En una secuencia de matrices de píxeles binarios, un cuadrado se divide en cuatro cuadrantes iguales. La zona sombreada de color rota consecutivamente un cuadrante en sentido horario. Si el sombreado original inicia arriba a la izquierda, ¿dónde se ubicará tras 3 rotaciones completas?",
+                options: [
+                    "Abajo a la izquierda",
+                    "Arriba a la derecha",
+                    "Abajo a la derecha",
+                    "Arriba a la izquierda"
+                ],
+                correctIndex: 0,
+                isAbstract: true,
+                svgType: "quadrants",
+                explanation: "Posición inicial: Arriba-Izquierda. 1ra rotación (horaria): Arriba-Derecha. 2da rotación: Abajo-Derecha. 3ra rotación: Abajo-Izquierda. Por lo tanto, después de tres rotaciones, la sombra de color se posiciona en el cuadrante inferior izquierdo."
+            },
+            {
+                id: 34,
+                category: "Razonamiento Abstracto",
+                text: "Complete la analogía visual de figuras geométricas abstractas: 'Un círculo grande relleno que contiene un círculo pequeño vacío en su centro es a un círculo grande vacío... como un cuadrado grande relleno que contiene un cuadrado pequeño vacío en su centro es a...'",
+                options: [
+                    "Un triángulo vacío",
+                    "Un cuadrado grande vacío",
+                    "Un rectángulo relleno",
+                    "Un círculo negro"
+                ],
+                correctIndex: 1,
+                isAbstract: true,
+                svgType: "analogy",
+                explanation: "La regla de transformación abstracta aplicada remueve la capa exterior rellena y conserva la geometría base del contorno en un estado completamente vacío (outline). Así, el círculo con centro vacío se convierte en círculo grande vacío, y correspondientemente, el cuadrado relleno con centro vacío se transforma en un cuadrado grande vacío."
+            },
+            {
+                id: 35,
+                category: "Razonamiento Abstracto",
+                text: "Imagine una hoja de papel doblada a la mitad simétricamente sobre su eje vertical. Si recortamos un patrón en forma de triángulo con la punta apuntando hacia el eje de doblado y luego desdoblamos el papel completamente, ¿qué figura simétrica obtendremos en total?",
+                options: [
+                    "Un rombo (dos triángulos unidos por sus bases opuestas)",
+                    "Dos triángulos apuntando hacia el exterior opuesto",
+                    "Un cuadrado perfecto sin centro",
+                    "Un círculo deformado"
+                ],
+                correctIndex: 0,
+                isAbstract: true,
+                svgType: "symmetry",
+                explanation: "Al doblarse por la mitad y cortarse un triángulo cuya punta apunta hacia la doblez (el centro), al desdoblar se genera un efecto de espejo en el cual se forma el mismo triángulo a la izquierda y derecha, unidos por el eje común. Esta unión de dos triángulos opuestos por sus bases o puntas produce un Rombo."
+            },
+            {
+                id: 36,
+                category: "Razonamiento Abstracto",
+                text: "Determine cuál es la opción intrusa o 'figura discordante' en un grupo de cuatro patrones, donde tres de ellas representan rotaciones exactas de una misma letra 'L' en dos dimensiones, y una de ellas es un reflejo invertido (espejo) inaplicable por rotación simple.",
+                options: [
+                    "Letra L rotada 90° a la derecha",
+                    "Letra L invertida en eje horizontal (espejo)",
+                    "Letra L rotada 180° invertida sobre sí misma",
+                    "Letra L en posición original estándar"
+                ],
+                correctIndex: 1,
+                isAbstract: true,
+                svgType: "discordant",
+                explanation: "Las opciones 1, 3 y 4 representan rotaciones directas sobre el plano bidimensional de la letra L. Sin embargo, la opción 2 ('Letra L invertida en eje horizontal') requiere un giro de perspectiva fuera del plano tridimensional, es decir, un efecto espejo que altera la quiralidad original de la figura, por lo que constituye el elemento discordante."
+            },
+            {
+                id: 37,
+                category: "Razonamiento Abstracto",
+                text: "En una secuencia de diseño abstracto, tenemos un círculo que encierra un número determinado de líneas internas cruzadas por su diámetro: Figura A tiene 1 línea, Figura B tiene 2 líneas (cruzadas en cruz), Figura C tiene 3 líneas radiales equidistantes. ¿Cuántas líneas internas de cruce radial debe poseer la siguiente figura de la secuencia lógica?",
+                options: ["2 líneas", "4 líneas", "6 líneas", "5 líneas"],
+                correctIndex: 1,
+                isAbstract: true,
+                svgType: "lines",
+                explanation: "La ley de formación del patrón abstracto se rige por un incremento lineal simple del número de diámetros o líneas divisorias de la circunferencia (+1 línea por iteración): 1, 2, 3... Por tanto, la cuarta figura del patrón requiere obligatoriamente un total de 4 líneas."
+            },
+            {
+                id: 38,
+                category: "Razonamiento Abstracto",
+                text: "Se presenta una matriz de 3x3 compuesta por puntos de control negros. En el primer paso hay 1 punto, en el segundo paso hay 3 puntos formando una línea, en el tercer paso hay 5 puntos formando una letra 'V'. Siguiendo el patrón aritmético de puntos, ¿cuántos puntos de control tendrá el cuarto elemento?",
+                options: ["6 puntos", "7 puntos", "8 puntos", "9 puntos"],
+                correctIndex: 1,
+                isAbstract: true,
+                svgType: "dots",
+                explanation: "La secuencia lógica del total de elementos puntuales es numérica impar creciente: 1, 3, 5... El cuarto término consecuente en la progresión aritmética impar debe constar de 5 + 2 = 7 puntos."
+            },
+            {
+                id: 39,
+                category: "Razonamiento Abstracto",
+                text: "Un cubo tridimensional compacto está formado por 3x3x3 cubos más pequeños. Si se retiran por completo los 3 pequeños cubos individuales que conforman la columna central vertical interna del cubo, ¿cuántos cubos unitarios permanecen en la estructura física total?",
+                options: ["24 cubos", "26 cubos", "20 cubos", "18 cubos"],
+                correctIndex: 0,
+                isAbstract: true,
+                svgType: "cube",
+                explanation: "Un cubo compacto de 3x3x3 tiene un total de 3³ = 27 cubos unitarios. Al retirar la columna vertical central, estamos quitando exactamente los 3 cubos que están apilados en el centro geométrico de la base y las alturas (uno de arriba, el del centro absoluto del cubo y uno de abajo). Restando: 27 - 3 = 24 cubos restantes."
+            },
+            {
+                id: 40,
+                category: "Razonamiento Abstracto",
+                text: "Una estrella de 5 puntas cambia el color de una sola de sus puntas de forma sucesiva en cada paso de animación. Si el cambio inicia en la punta superior (1) y continúa moviéndose de manera alternada saltando una punta en sentido horario, ¿cuál será la punta coloreada en el cuarto paso?",
+                options: [
+                    "La punta inferior derecha",
+                    "La punta superior izquierda",
+                    "La punta lateral derecha",
+                    "La punta inferior izquierda"
+                ],
+                correctIndex: 0,
+                isAbstract: true,
+                svgType: "star",
+                explanation: "Numerando las puntas en sentido horario del 1 al 5: 1 (Superior), 2 (Lateral Derecha), 3 (Inferior Derecha), 4 (Inferior Izquierda), 5 (Lateral Izquierda). Paso 1: punta 1. Paso 2: salta la 2 y va a la 3 (Inferior Derecha). Paso 3: salta la 4 y va a la 5. Paso 4: salta la 1 y va a la 3 (Inferior Derecha). Así, en el cuarto paso, vuelve a estar coloreada la punta inferior derecha."
+            }
+        ];
+
+        // Variables globales de estado
+        let userName = "Aspirante Invitado";
+        let simulationMode = "exam"; // 'exam' o 'study'
+        let currentQuestionIdx = 0;
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let flaggedQuestions = new Array(questionsData.length).fill(false);
+        let timerInterval = null;
+        let timeLeft = 40 * 60; // 40 minutos en segundos
+        let timeSpent = 0;
+        let isSubmitted = false;
+
+        // Renderizadores SVG Dinámicos para Razonamiento Abstracto
+        function getSvgMarkup(type) {
+            switch(type) {
+                case "arrow":
+                    return `
+                    <svg width="120" height="120" viewBox="0 0 100 100" class="text-utmach-blue">
+                        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="4"/>
+                        <path d="M50 85 V15 M50 15 L35 30 M50 15 L65 30" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`;
+                case "sides":
+                    return `
+                    <div class="flex gap-4 items-center">
+                        <svg width="60" height="60" viewBox="0 0 100 100" class="text-slate-500"><polygon points="50,15 90,85 10,85" stroke="currentColor" stroke-width="4" fill="none"/></svg>
+                        <span class="text-xl">➔</span>
+                        <svg width="60" height="60" viewBox="0 0 100 100" class="text-slate-500"><rect x="15" y="15" width="70" height="70" stroke="currentColor" stroke-width="4" fill="none"/></svg>
+                        <span class="text-xl">➔</span>
+                        <svg width="60" height="60" viewBox="0 0 100 100" class="text-slate-500"><polygon points="50,10 90,40 75,85 25,85 10,40" stroke="currentColor" stroke-width="4" fill="none"/></svg>
+                        <span class="text-xl">➔</span>
+                        <span class="text-2xl font-bold text-utmach-gold">¿?</span>
+                    </div>`;
+                case "quadrants":
+                    return `
+                    <div class="grid grid-cols-2 gap-1 w-24 h-24 bg-slate-200 p-1 rounded-md">
+                        <div class="bg-utmach-blue rounded-sm"></div>
+                        <div class="bg-white rounded-sm"></div>
+                        <div class="bg-white rounded-sm"></div>
+                        <div class="bg-white rounded-sm"></div>
+                    </div>`;
+                case "analogy":
+                    return `
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                        <div class="flex items-center justify-center w-14 h-14 rounded-full border-2 border-slate-700 bg-slate-700"><div class="w-4 h-4 rounded-full bg-white"></div></div>
+                        <span>:</span>
+                        <div class="w-14 h-14 rounded-full border-2 border-slate-700 bg-white"></div>
+                        <span class="mx-1">::</span>
+                        <div class="flex items-center justify-center w-14 h-14 border-2 border-slate-700 bg-slate-700"><div class="w-4 h-4 bg-white"></div></div>
+                        <span>:</span>
+                        <span class="text-lg text-utmach-gold">¿?</span>
+                    </div>`;
+                case "symmetry":
+                    return `
+                    <svg width="120" height="120" viewBox="0 0 100 100" class="text-slate-600">
+                        <line x1="50" y1="5" x2="50" y2="95" stroke="#D4AF37" stroke-width="2" stroke-dasharray="4"/>
+                        <rect x="5" y="5" width="90" height="90" stroke="currentColor" stroke-width="2" stroke-dasharray="2" fill="none"/>
+                        <polygon points="50,30 30,50 50,70" fill="currentColor"/>
+                        <path d="M15 15 L30 15 M15 15 L15 30" stroke="currentColor" stroke-width="2"/>
+                    </svg>`;
+                case "discordant":
+                    return `
+                    <div class="flex gap-4">
+                        <div class="p-2 border rounded bg-slate-50 text-center"><span class="font-bold text-lg">L</span><p class="text-[9px] text-slate-400">A</p></div>
+                        <div class="p-2 border rounded bg-slate-50 text-center"><span class="font-bold text-lg inline-block transform scale-x-[-1]">L</span><p class="text-[9px] text-slate-400">B</p></div>
+                        <div class="p-2 border rounded bg-slate-50 text-center"><span class="font-bold text-lg inline-block transform rotate-180">L</span><p class="text-[9px] text-slate-400">C</p></div>
+                        <div class="p-2 border rounded bg-slate-50 text-center"><span class="font-bold text-lg inline-block transform rotate-90">L</span><p class="text-[9px] text-slate-400">D</p></div>
+                    </div>`;
+                case "lines":
+                    return `
+                    <div class="flex gap-3 items-center">
+                        <svg width="45" height="45" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="none"/><line x1="10" y1="50" x2="90" y2="50" stroke="black" stroke-width="3"/></svg>
+                        <svg width="45" height="45" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="none"/><line x1="10" y1="50" x2="90" y2="50" stroke="black" stroke-width="3"/><line x1="50" y1="10" x2="50" y2="90" stroke="black" stroke-width="3"/></svg>
+                        <svg width="45" height="45" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="none"/><line x1="10" y1="50" x2="90" y2="50" stroke="black" stroke-width="3"/><line x1="20" y1="20" x2="80" y2="80" stroke="black" stroke-width="3"/><line x1="20" y1="80" x2="80" y2="20" stroke="black" stroke-width="3"/></svg>
+                        <span class="text-slate-400">➔</span>
+                        <span class="text-xl font-bold text-utmach-gold">¿?</span>
+                    </div>`;
+                case "dots":
+                    return `
+                    <div class="grid grid-cols-3 gap-1.5 w-20 h-20 bg-slate-100 p-2 rounded border">
+                        <div class="w-3.5 h-3.5 bg-black rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-slate-200 rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-black rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-slate-200 rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-black rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-slate-200 rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-black rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-slate-200 rounded-full mx-auto"></div>
+                        <div class="w-3.5 h-3.5 bg-black rounded-full mx-auto"></div>
+                    </div>`;
+                case "cube":
+                    return `
+                    <svg width="100" height="100" viewBox="0 0 100 100" class="text-slate-700">
+                        <polygon points="50,15 80,30 50,45 20,30" fill="#94a3b8" stroke="currentColor" stroke-width="2"/>
+                        <polygon points="20,30 50,45 50,80 20,65" fill="#64748b" stroke="currentColor" stroke-width="2"/>
+                        <polygon points="50,45 80,30 80,65 50,80" fill="#475569" stroke="currentColor" stroke-width="2"/>
+                    </svg>`;
+                case "star":
+                    return `
+                    <svg width="100" height="100" viewBox="0 0 100 100" class="text-slate-600">
+                        <polygon points="50,5 64,36 98,36 70,57 81,91 50,70 19,91 30,57 2,36 36,36" fill="none" stroke="currentColor" stroke-width="4"/>
+                        <circle cx="50" cy="12" r="6" fill="#D4AF37"/>
+                    </svg>`;
+                default:
+                    return "";
+            }
+        }
+
+        // Iniciar el simulador tras llenar la portada
+        function startSimulator() {
+            const nameInput = document.getElementById('username').value.trim();
+            if (nameInput !== "") {
+                userName = nameInput;
+            }
+            
+            const modeSelected = document.querySelector('input[name="sim-mode"]:checked').value;
+            simulationMode = modeSelected;
+
+            // Actualizar interfaz
+            document.getElementById('global-badge').innerText = `MODO: ${simulationMode === 'exam' ? 'EXAMEN REAL' : 'PRÁCTICA LIBRE'}`;
+            document.getElementById('view-cover').classList.add('hidden');
+            document.getElementById('view-exam').classList.remove('hidden');
+
+            // Inicializar navegación por cuadrícula
+            buildNavigationGrid();
+            
+            // Cargar la primera pregunta
+            loadQuestion(0);
+
+            // Temporizador
+            if (simulationMode === "exam") {
+                timeLeft = 40 * 60;
+                document.getElementById('timer-box').classList.remove('hidden');
+                startTimer();
+            } else {
+                // Modo Práctica: ocultar o pausar temporizador real (solo corre en positivo de estudio)
+                document.getElementById('timer-box').classList.remove('bg-red-50', 'text-red-600');
+                document.getElementById('timer-box').classList.add('bg-blue-50', 'text-blue-600');
+                document.getElementById('timer-display').innerText = "Estudiando 📖";
+                timeSpent = 0;
+                timerInterval = setInterval(() => {
+                    timeSpent++;
+                }, 1000);
+            }
+        }
+
+        // Construir los botones 1-40 del panel lateral
+        function buildNavigationGrid() {
+            const grid = document.getElementById('grid-navigation');
+            grid.innerHTML = "";
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.createElement('button');
+                btn.id = `nav-btn-${i}`;
+                btn.innerText = i + 1;
+                btn.className = "w-full py-2 rounded-lg font-bold text-xs border transition-all text-center bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100 shadow-sm";
+                btn.onclick = () => {
+                    loadQuestion(i);
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        // Cargar una pregunta específica
+        function loadQuestion(index) {
+            currentQuestionIdx = index;
+            const q = questionsData[index];
+
+            // Render de textos básicos
+            document.getElementById('badge-category').innerText = q.category;
+            
+            // Cambiar estilos de badge según la categoría evaluada
+            const badgeCat = document.getElementById('badge-category');
+            if (q.category === "Razonamiento Numérico") {
+                badgeCat.className = "text-xs uppercase font-extrabold tracking-wider bg-blue-600 text-white px-2.5 py-1 rounded-md";
+            } else if (q.category === "Lógico y Verbal") {
+                badgeCat.className = "text-xs uppercase font-extrabold tracking-wider bg-purple-600 text-white px-2.5 py-1 rounded-md";
+            } else {
+                badgeCat.className = "text-xs uppercase font-extrabold tracking-wider bg-amber-600 text-white px-2.5 py-1 rounded-md";
+            }
+
+            document.getElementById('question-index-lbl').innerText = `Pregunta ${index + 1} de ${questionsData.length}`;
+            document.getElementById('question-text').innerText = q.text;
+
+            // Control de barra de progreso superior
+            const progressPct = ((index + 1) / questionsData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+            // Control de renderizado visual de Razonamiento Abstracto
+            const visualContext = document.getElementById('visual-context');
+            if (q.isAbstract) {
+                visualContext.innerHTML = getSvgMarkup(q.svgType);
+                visualContext.classList.remove('hidden');
+            } else {
+                visualContext.classList.add('hidden');
+            }
+
+            // Opciones de Respuesta
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = "";
+
+            q.options.forEach((option, i) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.id = `option-btn-${i}`;
+                optionBtn.className = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between font-medium ";
+                
+                // Si ya respondió a esta pregunta antes
+                if (userAnswers[index] === i) {
+                    optionBtn.className += "border-utmach-blue bg-blue-50 text-utmach-blue shadow-sm";
+                } else {
+                    optionBtn.className += "border-slate-200 bg-white hover:border-slate-300 text-slate-700";
+                }
+
+                // Generar contenido de la opción
+                const alphabet = ["A", "B", "C", "D"];
+                optionBtn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 flex items-center justify-center rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold font-mono">${alphabet[i]}</span>
+                        <span class="text-sm sm:text-base">${option}</span>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${userAnswers[index] === i ? 'border-utmach-blue bg-utmach-blue text-white' : 'border-slate-300'}">
+                        ${userAnswers[index] === i ? '✓' : ''}
+                    </div>
+                `;
+
+                // Configurar click
+                optionBtn.onclick = () => selectOption(i);
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            // Control del botón de Marcador (Flag)
+            updateFlagBtnState();
+
+            // Deshabilitar botón 'Anterior' si es la primera pregunta
+            document.getElementById('btn-prev').disabled = index === 0;
+
+            // Cambiar etiqueta de botón Siguiente si es la última pregunta
+            const nextBtn = document.getElementById('btn-next');
+            if (index === questionsData.length - 1) {
+                nextBtn.innerHTML = "Revisar/Entregar 🏁";
+            } else {
+                nextBtn.innerHTML = "Siguiente ➡️";
+            }
+
+            // En Modo Práctica (estudio), revelar feedback si ya está respondida
+            const instantFeedback = document.getElementById('instant-feedback');
+            if (simulationMode === "study" && userAnswers[index] !== null) {
+                revealInstantFeedback(index);
+            } else {
+                instantFeedback.classList.add('hidden');
+            }
+
+            // Actualizar colores del Grid de Navegación lateral
+            refreshGridButtons();
+            updateStatisticsCounters();
+        }
+
+        // Selección de Opción
+        function selectOption(optionIndex) {
+            if (isSubmitted) return; // Bloquear si ya finalizó
+
+            userAnswers[currentQuestionIdx] = optionIndex;
+            
+            // Actualizar UI del botón recién seleccionado de inmediato
+            const optionsContainer = document.getElementById('options-container');
+            const btns = optionsContainer.children;
+            for (let i = 0; i < btns.length; i++) {
+                const btn = btns[i];
+                const circle = btn.querySelector('.w-5');
+                if (i === optionIndex) {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between font-medium border-utmach-blue bg-blue-50 text-utmach-blue shadow-sm";
+                    circle.className = "w-5 h-5 rounded-full border-2 flex items-center justify-center border-utmach-blue bg-utmach-blue text-white";
+                    circle.innerText = "✓";
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between font-medium border-slate-200 bg-white hover:border-slate-300 text-slate-700";
+                    circle.className = "w-5 h-5 rounded-full border-2 flex items-center justify-center border-slate-300";
+                    circle.innerText = "";
+                }
+            }
+
+            // Modo Práctica: Mostrar explicación de inmediato
+            if (simulationMode === "study") {
+                revealInstantFeedback(currentQuestionIdx);
+            }
+
+            refreshGridButtons();
+            updateStatisticsCounters();
+        }
+
+        // Mostrar Feedback instantáneo en Modo Práctica
+        function revealInstantFeedback(index) {
+            const q = questionsData[index];
+            const answerCorrect = userAnswers[index] === q.correctIndex;
+            const feedback = document.getElementById('instant-feedback');
+            feedback.classList.remove('hidden');
+
+            if (answerCorrect) {
+                feedback.className = "p-4 rounded-xl font-medium border bg-emerald-50 border-emerald-200 text-emerald-800 text-sm shadow-inner transition-all";
+                feedback.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1"><span class="text-lg">🎉</span> <strong class="font-bold">¡Respuesta Correcta!</strong></div>
+                    <p class="text-xs leading-relaxed text-slate-600 mt-1">${q.explanation}</p>
+                `;
+            } else {
+                feedback.className = "p-4 rounded-xl font-medium border bg-rose-50 border-rose-200 text-rose-800 text-sm shadow-inner transition-all";
+                feedback.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1"><span class="text-lg">❌</span> <strong class="font-bold">Incorrecto</strong></div>
+                    <p class="text-xs text-slate-700">Tu respuesta elegida no es la correcta. La respuesta correcta es la opción <strong class="font-bold">"${q.options[q.correctIndex]}"</strong>.</p>
+                    <p class="text-xs leading-relaxed text-slate-600 mt-2 border-t pt-2 border-rose-100">${q.explanation}</p>
+                `;
+            }
+        }
+
+        // Siguiente Pregunta
+        function nextQuestion() {
+            if (currentQuestionIdx < questionsData.length - 1) {
+                loadQuestion(currentQuestionIdx + 1);
+            } else {
+                // Última pregunta: invocar confirmación de entrega
+                confirmSubmit();
+            }
+        }
+
+        // Anterior Pregunta
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                loadQuestion(currentQuestionIdx - 1);
+            }
+        }
+
+        // Marcar/Desmarcar Pregunta (Flag)
+        function toggleFlag() {
+            flaggedQuestions[currentQuestionIdx] = !flaggedQuestions[currentQuestionIdx];
+            updateFlagBtnState();
+            refreshGridButtons();
+            updateStatisticsCounters();
+        }
+
+        function updateFlagBtnState() {
+            const isFlagged = flaggedQuestions[currentQuestionIdx];
+            const btn = document.getElementById('btn-flag');
+            const icon = document.getElementById('flag-icon');
+            const text = document.getElementById('flag-text');
+
+            if (isFlagged) {
+                btn.className = "px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 rounded-lg font-semibold transition-colors flex items-center gap-1.5 text-sm shadow-md";
+                icon.innerText = "⭐";
+                text.innerText = "Marcado para Revisar";
+            } else {
+                btn.className = "px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg font-semibold transition-colors flex items-center gap-1.5 text-sm";
+                icon.innerText = "☆";
+                text.innerText = "Marcar Pregunta";
+            }
+        }
+
+        // Actualizar visualización del grid de 40 botones lateral
+        function refreshGridButtons() {
+            for (let i = 0; i < questionsData.length; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                if (!btn) continue;
+
+                // Clases por defecto
+                let baseClass = "w-full py-2 rounded-lg font-bold text-xs border transition-all text-center shadow-sm ";
+
+                if (i === currentQuestionIdx) {
+                    // Pregunta actual en pantalla
+                    baseClass += "bg-utmach-blue text-white border-utmach-blue ring-2 ring-offset-1 ring-utmach-blue/50";
+                } else if (flaggedQuestions[i]) {
+                    // Marcadas para revisar
+                    baseClass += "bg-amber-400 border-amber-500 text-white";
+                } else if (userAnswers[i] !== null) {
+                    // Respondidas
+                    baseClass += "bg-emerald-500 border-emerald-600 text-white";
+                } else {
+                    // No contestadas
+                    baseClass += "bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-200";
+                }
+
+                btn.className = baseClass;
+            }
+        }
+
+        // Estadísticas del panel lateral en vivo
+        function updateStatisticsCounters() {
+            let answered = 0;
+            let flagged = 0;
+            let unanswered = 0;
+
+            for (let i = 0; i < questionsData.length; i++) {
+                if (userAnswers[i] !== null) answered++;
+                if (flaggedQuestions[i]) flagged++;
+                if (userAnswers[i] === null) unanswered++;
+            }
+
+            document.getElementById('stat-answered').innerText = `${answered}/${questionsData.length}`;
+            document.getElementById('stat-flagged').innerText = `${flagged}/${questionsData.length}`;
+            document.getElementById('stat-unanswered').innerText = `${unanswered}/${questionsData.length}`;
+        }
+
+        // Temporizador de Cuenta Regresiva
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeSpent = (40 * 60) - timeLeft;
+
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                // Formateo del timer
+                const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                document.getElementById('timer-display').innerText = timeStr;
+
+                // Alerta de últimos 5 minutos (cambiar colores)
+                if (timeLeft <= 300) {
+                    const box = document.getElementById('timer-box');
+                    box.classList.remove('bg-red-50', 'text-red-600');
+                    box.classList.add('bg-red-600', 'text-white');
+                }
+
+                // Fin de tiempo
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showCustomModal("⏰ ¡Tiempo Agotado!", "El tiempo de 40 minutos para la realización del simulador de examen ha expirado. Procederemos a procesar tus respuestas de forma automática.", () => {
+                        submitSimulator();
+                    }, false); // Sin botón cancelar, obligatorio
+                }
+            }, 1000);
+        }
+
+        // Diálogo de Confirmación antes de Entregar Examen
+        function confirmSubmit() {
+            const unansweredCount = userAnswers.filter(a => a === null).length;
+            let msg = "¿Estás completamente seguro de que deseas finalizar tu simulador y enviar tus respuestas?";
+            
+            if (unansweredCount > 0) {
+                msg = `⚠️ ATENCIÓN: Tienes un total de ${unansweredCount} preguntas sin contestar. Si entregas ahora, contarán como respuestas incorrectas para tu promedio. ¿Deseas finalizar de todas formas?`;
+            }
+
+            showCustomModal("Entregar Examen", msg, () => {
+                submitSimulator();
+            }, true);
+        }
+
+        // Procesar los resultados finales y generar el reporte
+        function submitSimulator() {
+            clearInterval(timerInterval);
+            isSubmitted = true;
+
+            // Ocultar vista de examen y abrir vista de resultados
+            document.getElementById('view-exam').classList.add('hidden');
+            document.getElementById('view-results').classList.remove('hidden');
+
+            // Calcular Resultados
+            let correctCount = 0;
+            let incorrectCount = 0;
+
+            const categoryStats = {
+                "Razonamiento Numérico": { correct: 0, total: 0 },
+                "Lógico y Verbal": { correct: 0, total: 0 },
+                "Razonamiento Abstracto": { correct: 0, total: 0 }
+            };
+
+            questionsData.forEach((q, idx) => {
+                const cat = q.category;
+                categoryStats[cat].total++;
+
+                if (userAnswers[idx] === q.correctIndex) {
+                    correctCount++;
+                    categoryStats[cat].correct++;
+                } else {
+                    incorrectCount++;
+                }
+            });
+
+            // Calificación sobre 1000 puntos
+            const finalScore = Math.round((correctCount / questionsData.length) * 1000);
+            
+            // Render de resultados principales
+            document.getElementById('results-student-info').innerHTML = `<strong>Aspirante:</strong> ${userName} &nbsp;|&nbsp; <strong>Periodo de Evaluación:</strong> Primer Semestre 2026`;
+            document.getElementById('results-score').innerText = finalScore;
+            document.getElementById('results-correct').innerText = `${correctCount} / ${questionsData.length}`;
+            document.getElementById('results-incorrect').innerText = `${incorrectCount} / ${questionsData.length}`;
+
+            // Calcular precisión
+            const accuracy = Math.round((correctCount / questionsData.length) * 100);
+            document.getElementById('results-accuracy').innerText = `${accuracy}%`;
+
+            // Calcular tiempo utilizado
+            let mUsed = Math.floor(timeSpent / 60);
+            let sUsed = timeSpent % 60;
+            document.getElementById('results-time').innerText = `${mUsed.toString().padStart(2, '0')}:${sUsed.toString().padStart(2, '0')}`;
+
+            // Veredicto
+            const verdictBadge = document.getElementById('results-verdict-badge');
+            if (finalScore >= 900) {
+                verdictBadge.innerText = "Puntaje Excelente (Grupo de Alto Rendimiento)";
+                verdictBadge.className = "mt-4 px-4 py-1.5 text-xs font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+            } else if (finalScore >= 750) {
+                verdictBadge.innerText = "Puntaje Muy Bueno (Apto UTMACH)";
+                verdictBadge.className = "mt-4 px-4 py-1.5 text-xs font-extrabold rounded-full bg-blue-100 text-blue-800 border border-blue-200";
+            } else if (finalScore >= 600) {
+                verdictBadge.innerText = "Puntaje Promedio (En desarrollo)";
+                verdictBadge.className = "mt-4 px-4 py-1.5 text-xs font-extrabold rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+            } else {
+                verdictBadge.innerText = "Necesitas Reforzar con Urgencia";
+                verdictBadge.className = "mt-4 px-4 py-1.5 text-xs font-extrabold rounded-full bg-rose-100 text-rose-800 border border-rose-200";
+            }
+
+            // Renderizar barras de categoría
+            const barsContainer = document.getElementById('category-bars-container');
+            barsContainer.innerHTML = "";
+
+            for (const [name, stats] of Object.entries(categoryStats)) {
+                const pct = Math.round((stats.correct / stats.total) * 100) || 0;
+                
+                const card = document.createElement('div');
+                card.className = "space-y-1.5";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="font-bold text-slate-700">${name}</span>
+                        <span class="font-semibold text-slate-500">${stats.correct} de ${stats.total} correctas (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                        <div class="h-full rounded-full transition-all duration-1000 ${pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-blue-500' : 'bg-rose-500'}" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                barsContainer.appendChild(card);
+            }
+
+            // Renderizar la revisión detallada de las 40 preguntas
+            const feedbackList = document.getElementById('feedback-questions-list');
+            feedbackList.innerHTML = "";
+
+            questionsData.forEach((q, idx) => {
+                const userAnswerIdx = userAnswers[idx];
+                const isCorrect = userAnswerIdx === q.correctIndex;
+                const alphabet = ["A", "B", "C", "D"];
+
+                const questionBlock = document.createElement('div');
+                questionBlock.className = `p-5 rounded-xl border ${isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'} space-y-3 break-inside-avoid`;
+                
+                // Texto de respuesta del alumno
+                let userAnswerText = userAnswerIdx !== null ? q.options[userAnswerIdx] : "No contestada";
+                let correctOptionLetter = alphabet[q.correctIndex];
+                let userOptionLetter = userAnswerIdx !== null ? alphabet[userAnswerIdx] : "Ninguna";
+
+                questionBlock.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800 text-sm">Pregunta ${idx + 1}:</span>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${isCorrect ? 'Correcta' : 'Incorrecta'}
+                            </span>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">${q.category}</span>
+                    </div>
+                    
+                    <p class="text-sm font-semibold text-slate-700 leading-relaxed">${q.text}</p>
+                    
+                    ${q.isAbstract ? `<div class="flex justify-center p-3 bg-white rounded-lg border max-w-[200px] my-1">${getSvgMarkup(q.svgType)}</div>` : ''}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                        <div class="p-2.5 rounded bg-white border border-slate-200 flex items-center gap-2">
+                            <span class="font-bold text-slate-500">Tu Respuesta:</span>
+                            <span class="font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">(${userOptionLetter}) ${userAnswerText}</span>
+                        </div>
+                        <div class="p-2.5 rounded bg-white border border-slate-200 flex items-center gap-2">
+                            <span class="font-bold text-slate-500">Respuesta Correcta:</span>
+                            <span class="font-bold text-emerald-700">(${correctOptionLetter}) ${q.options[q.correctIndex]}</span>
+                        </div>
+                    </div>
+
+                    <!-- Acordeón Justificación Pedagógica -->
+                    <details class="bg-white rounded-lg border border-slate-200 group overflow-hidden" open>
+                        <summary class="list-none flex justify-between items-center p-3 font-bold text-xs text-slate-600 cursor-pointer hover:bg-slate-50 select-none no-print">
+                            <span>💡 EXPLICACIÓN PEDAGÓGICA Y RESOLUCIÓN RÁPIDA</span>
+                            <span class="transition-transform group-open:rotate-180 text-slate-400 text-base">▼</span>
+                        </summary>
+                        <div class="p-4 border-t border-slate-200 bg-slate-50 text-xs text-slate-600 leading-relaxed print:bg-white print:border-none">
+                            <p class="print:font-bold print:mb-1 no-print-title hidden print:block">Explicación de la solución:</p>
+                            ${q.explanation}
+                        </div>
+                    </details>
+                `;
+
+                feedbackList.appendChild(questionBlock);
+            });
+        }
+
+        // Control de Modales flotantes personalizados (Evita el uso de alert() para mayor estética)
+        function showCustomModal(title, bodyText, onConfirmCallback, showCancelBtn = true) {
+            const modal = document.getElementById('custom-modal');
+            const container = document.getElementById('modal-container');
+            const titleEl = document.getElementById('modal-title');
+            const bodyEl = document.getElementById('modal-body');
+            const footerEl = document.getElementById('modal-footer');
+
+            titleEl.innerText = title;
+            bodyEl.innerText = bodyText;
+
+            // Limpiar botones
+            footerEl.innerHTML = "";
+
+            if (showCancelBtn) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.innerText = "Cancelar";
+                cancelBtn.className = "px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 font-bold text-sm transition-all";
+                cancelBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                };
+                footerEl.appendChild(cancelBtn);
+            }
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerText = "Aceptar";
+            confirmBtn.className = "px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm transition-all shadow-sm";
+            confirmBtn.onclick = () => {
+                modal.classList.add('hidden');
+                if (onConfirmCallback) onConfirmCallback();
+            };
+            footerEl.appendChild(confirmBtn);
+
+            // Mostrar modal con animación suave
+            modal.classList.remove('hidden');
+            container.classList.remove('scale-95');
+            container.classList.add('scale-100');
+        }
+
+        // Reiniciar Simulador
+        function restartSimulator() {
+            // Reiniciar estados del examen
+            userAnswers = new Array(questionsData.length).fill(null);
+            flaggedQuestions = new Array(questionsData.length).fill(false);
+            isSubmitted = false;
+            currentQuestionIdx = 0;
+            timeLeft = 40 * 60;
+            timeSpent = 0;
+
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-cover').classList.remove('hidden');
+        }
+
+        // Imprimir Reporte
+        function printReport() {
+            window.print();
+        }
+
+        // Asegurarse de que el temporizador se detenga correctamente al cerrar la pestaña
+        window.onbeforeunload = function () {
+            clearInterval(timerInterval);
+        };
+    </script>
+</body>
+</html>
